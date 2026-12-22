@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuryaMitra AI — Solar Sales & Support Agent</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">☀️</div>
+        <div>
+          <h1>SuryaMitra AI</h1>
+          <p class="brand-sub">Solar Sales & Support Agent</p>
+        </div>
+      </div>
+
+      <div class="lang-section">
+        <label for="lang-select">Language / भाषा</label>
+        <select id="lang-select">
+          <option value="mr">मराठी (Marathi)</option>
+          <option value="hi">हिंदी (Hindi)</option>
+          <option value="en" selected>English</option>
+        </select>
+      </div>
+
+      <div class="quick-actions">
+        <h3 id="qa-title">Quick Actions</h3>
+        <button class="qa-btn" data-action="calculator">⚡ <span data-i18n="qa_calc">Solar Savings Calculator</span></button>
+        <button class="qa-btn" data-action="subsidy">🏛️ <span data-i18n="qa_subsidy">PM Surya Ghar Subsidy</span></button>
+        <button class="qa-btn" data-action="types">🔋 <span data-i18n="qa_types">On-Grid vs Off-Grid</span></button>
+        <button class="qa-btn" data-action="book">📅 <span data-i18n="qa_book">Book Free Site Visit</span></button>
+      </div>
+
+      <div class="api-box">
+        <details>
+          <summary>⚙️ Optional: Gemini API Key</summary>
+          <p class="api-hint">Works offline with built-in Solar AI. Add a Gemini API key for open-ended AI answers.</p>
+          <input type="password" id="gemini-key" placeholder="Paste Gemini API key..." />
+          <button id="save-key-btn">Save Key</button>
+          <span id="key-status"></span>
+        </details>
+      </div>
+
+      <div class="leads-summary">
+        <h4>📋 Saved Leads: <span id="lead-count">0</span></h4>
+        <button id="export-leads-btn" class="secondary-btn">Export Leads (CSV)</button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="status-dot"></div>
+        <div>
+          <h2 id="header-title">SuryaMitra Solar Assistant</h2>
+          <p id="header-sub">Ask about solar panels, bills, subsidy, or book a free site visit</p>
+        </div>
+      </header>
+
+      <div id="chat-messages" class="chat-messages"></div>
+
+      <form id="chat-form" class="chat-input-area">
+        <input
+          type="text"
+          id="user-input"
+          placeholder="Type your message in Marathi, Hindi, or English..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" id="send-btn">Send ➤</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
