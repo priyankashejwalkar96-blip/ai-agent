@@ -67,6 +67,7 @@ function getLeads() {
 
 function updateLeadCount() {
   leadCountEl.textContent = getLeads().length;
+  if (typeof renderDashboard === "function") renderDashboard();
 }
 
 function formatText(text) {
@@ -267,7 +268,10 @@ document.querySelectorAll(".qa-btn").forEach((btn) => {
     if (action === "subsidy") handleUserMessage("PM Surya Ghar Subsidy");
     if (action === "types") handleUserMessage("On-Grid vs Off-Grid");
     if (action === "book") handleUserMessage("Book Free Site Visit");
-    if (action === "generate_leads") openLeadGenerator();
+    if (action === "generate_leads") {
+      switchView("dashboard");
+      document.getElementById("lg-city")?.focus();
+    }
   });
 });
 
@@ -282,7 +286,7 @@ document.getElementById("save-key-btn").addEventListener("click", () => {
   }
 });
 
-document.getElementById("export-leads-btn").addEventListener("click", () => {
+function exportLeadsCSV() {
   const leads = getLeads();
   if (!leads.length) {
     alert("No leads saved yet.");
@@ -295,79 +299,175 @@ document.getElementById("export-leads-btn").addEventListener("click", () => {
   a.href = url;
   a.download = "solar_leads.csv";
   a.click();
+}
+
+document.getElementById("export-leads-btn").addEventListener("click", exportLeadsCSV);
+document.getElementById("dash-export-btn").addEventListener("click", exportLeadsCSV);
+
+document.getElementById("dash-clear-btn").addEventListener("click", () => {
+  if (!getLeads().length) return;
+  if (confirm("Are you sure you want to delete all saved leads?")) {
+    localStorage.removeItem("solar_leads");
+    updateLeadCount();
+  }
 });
 
-// Lead Generator Feature
-function openLeadGenerator() {
-  addMessage("user", "Generate Solar Leads");
-  const div = document.createElement("div");
-  div.className = "message bot";
-  div.innerHTML = `
-    <strong>🔍 AI Solar Lead Generator</strong><br/>
-    Enter city and business type to generate & save B2B solar leads:
-    <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
-      <input type="text" id="lg-city" placeholder="City (e.g. Pune, Delhi NCR, Mumbai)" value="Pune" style="padding:8px; border-radius:6px; border:1px solid #cbd5e1;" />
-      <select id="lg-type" style="padding:8px; border-radius:6px; border:1px solid #cbd5e1;">
-        <option value="Commercial & Factories">Commercial & Factories</option>
-        <option value="Schools & Colleges">Schools & Colleges</option>
-        <option value="Hospitals & Clinics">Hospitals & Clinics</option>
-        <option value="Hotels & Resorts">Hotels & Resorts</option>
-      </select>
-      <button id="lg-run-btn" style="padding:9px 14px; background:#f59e0b; color:#fff; border:none; border-radius:6px; font-weight:600; cursor:pointer;">🚀 Generate & Save Leads</button>
-    </div>
-  `;
-  chatMessages.appendChild(div);
-  chatMessages.scrollTop = chatMessages.scrollHeight;
+// View Switching (Chat <-> Leads Dashboard)
+function switchView(viewName) {
+  document.querySelectorAll(".view-section").forEach((el) => el.classList.remove("active"));
+  document.getElementById(`view-${viewName}`)?.classList.add("active");
 
-  div.querySelector("#lg-run-btn").addEventListener("click", async () => {
-    const city = div.querySelector("#lg-city").value.trim() || "Pune";
-    const type = div.querySelector("#lg-type").value;
-    const btn = div.querySelector("#lg-run-btn");
-    btn.disabled = true;
-    btn.textContent = "⏳ Generating leads...";
-
-    let generated = [];
-    const apiKey = localStorage.getItem("gemini_api_key");
-    if (apiKey) {
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Generate 3 realistic B2B rooftop solar leads for ${type} in ${city}, India. Return ONLY a JSON array with objects having keys: name, email, website, score (1-10), reason.` }] }]
-          })
-        });
-        const data = await res.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        const match = raw.match(/\[[\s\S]*\]/);
-        if (match) generated = JSON.parse(match[0]);
-      } catch (e) {
-        console.warn("Gemini lead gen fallback:", e);
-      }
-    }
-
-    if (!generated.length) {
-      generated = [
-        { name: `${city} Industrial Packaging Pvt Ltd`, email: `info@${city.toLowerCase().replace(/\s+/g, "")}pack.in`, website: `https://${city.toLowerCase().replace(/\s+/g, "")}pack.in`, score: 9, reason: `Large factory roof in ${city} with high daytime electricity usage.` },
-        { name: `Sunrise ${type.split(" ")[0]} (${city})`, email: `contact@sunrise${city.toLowerCase().replace(/\s+/g, "")}.com`, website: `https://sunrise${city.toLowerCase().replace(/\s+/g, "")}.com`, score: 8, reason: `High rooftop potential and strong ROI (<3 years payback).` },
-        { name: `Apex ${type.split(" ")[0]} Center`, email: `admin@apex${city.toLowerCase().replace(/\s+/g, "")}.in`, website: `https://apex${city.toLowerCase().replace(/\s+/g, "")}.in`, score: 8, reason: `Ideal commercial tariff candidate for rooftop solar.` }
-      ];
-    }
-
-    const leads = getLeads();
-    generated.forEach((l) => {
-      leads.push({ name: l.name, phone: l.email, city, score: l.score, date: new Date().toISOString() });
-    });
-    localStorage.setItem("solar_leads", JSON.stringify(leads));
-    updateLeadCount();
-
-    const summary = generated.map((l, i) =>
-      `${i + 1}. **${l.name}** (Score: ${l.score}/10)\n   📧 ${l.email} | 🌐 ${l.website}\n   💡 ${l.reason}`
-    ).join("\n\n");
-    addMessage("bot", `✅ **${generated.length} Leads Generated & Saved for ${city} (${type}):**\n\n${summary}\n\n📋 Total Saved Leads: ${leads.length} (Click "Export Leads (CSV)" in sidebar to download).`);
-    btn.textContent = "✅ Leads Generated!";
+  document.querySelectorAll(".nav-tab, .header-tab").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-view") === viewName);
   });
+
+  if (viewName === "dashboard") {
+    renderDashboard();
+  }
 }
+
+document.querySelectorAll(".nav-tab, .header-tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    switchView(btn.getAttribute("data-view"));
+  });
+});
+
+// Dashboard Rendering
+function renderDashboard() {
+  const leads = getLeads();
+  const search = (document.getElementById("lead-search")?.value || "").toLowerCase();
+
+  // Stats
+  document.getElementById("stat-total").textContent = leads.length;
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayCount = leads.filter((l) => (l.date || "").startsWith(todayStr)).length;
+  document.getElementById("stat-today").textContent = todayCount;
+
+  const scored = leads.filter((l) => l.score !== undefined && l.score !== "");
+  const avgScore = scored.length
+    ? (scored.reduce((sum, l) => sum + Number(l.score), 0) / scored.length).toFixed(1) + "/10"
+    : "-";
+  document.getElementById("stat-avg-score").textContent = avgScore;
+
+  const cityCounts = {};
+  leads.forEach((l) => {
+    if (l.city) cityCounts[l.city] = (cityCounts[l.city] || 0) + 1;
+  });
+  const topCity = Object.entries(cityCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "-";
+  document.getElementById("stat-top-city").textContent = topCity;
+
+  // Table
+  const tbody = document.getElementById("leads-table-body");
+  const filtered = leads
+    .map((l, idx) => ({ ...l, _idx: idx }))
+    .filter((l) =>
+      `${l.name} ${l.phone || l.email || ""} ${l.city || ""}`.toLowerCase().includes(search)
+    )
+    .reverse();
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No leads found. Use the Lead Generator above or book a site visit in Chat.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered
+    .map((l) => {
+      const dateFormatted = l.date ? new Date(l.date).toLocaleDateString() : "-";
+      const scoreHtml = l.score ? `<span class="score-badge">${l.score}/10</span>` : "-";
+      return `
+        <tr>
+          <td><strong>${l.name || "-"}</strong></td>
+          <td>${l.phone || l.email || "-"}</td>
+          <td>${l.city || "-"}</td>
+          <td>${scoreHtml}</td>
+          <td>${dateFormatted}</td>
+          <td><button class="delete-row-btn" onclick="deleteLead(${l._idx})" title="Delete lead">✖</button></td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+window.deleteLead = function (index) {
+  const leads = getLeads();
+  leads.splice(index, 1);
+  localStorage.setItem("solar_leads", JSON.stringify(leads));
+  updateLeadCount();
+};
+
+document.getElementById("lead-search").addEventListener("input", renderDashboard);
+
+// Single Lead Generator Handler (Dashboard)
+document.getElementById("lg-run-btn").addEventListener("click", async () => {
+  const cityInput = document.getElementById("lg-city");
+  const typeInput = document.getElementById("lg-type");
+  const statusEl = document.getElementById("lg-status");
+  const btn = document.getElementById("lg-run-btn");
+
+  const city = cityInput.value.trim() || "Pune";
+  const type = typeInput.value.trim() || "Commercial & Factories";
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Generating...";
+  statusEl.textContent = `Searching B2B solar leads for ${type} in ${city}...`;
+
+  let generated = [];
+  const apiKey = localStorage.getItem("gemini_api_key");
+  if (apiKey) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `Generate 3 realistic B2B rooftop solar leads for ${type} in ${city}, India. Return ONLY a JSON array with objects having keys: name, email, website, score (1-10), reason.` }] }]
+        })
+      });
+      const data = await res.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const match = raw.match(/\[[\s\S]*\]/);
+      if (match) generated = JSON.parse(match[0]);
+    } catch (e) {
+      console.warn("Gemini lead gen fallback:", e);
+    }
+  }
+
+  if (!generated.length) {
+    const slug = city.toLowerCase().replace(/[^a-z0-9]/g, "") || "india";
+    const typeClean = type.split(/[\s&,]+/)[0] || "Enterprise";
+    const prefixes = ["Shree", "Mahalaxmi", "Bharat", "navkar", "Siddhi", "Apex", "Prime", "Surya", "Kalyani", "Vardhman"];
+    const suffixes = ["Pvt Ltd", "Industries", "Enterprises", "Solutions", "Group", "Corp"];
+    const zones = ["MIDC", "Industrial Area", "Phase 2", "Tech Park", "Bypass Road", "Main Road"];
+
+    // Pick 5 varied leads for the requested city
+    const used = new Set();
+    while (generated.length < 5) {
+      const p = prefixes[Math.floor(Math.random() * prefixes.length)];
+      const s = suffixes[Math.floor(Math.random() * suffixes.length)];
+      const z = zones[Math.floor(Math.random() * zones.length)];
+      const name = `${p.charAt(0).toUpperCase() + p.slice(1)} ${typeClean} ${s} (${city} - ${z})`;
+      if (used.has(name)) continue;
+      used.add(name);
+      const domainSlug = `${p.toLowerCase()}${slug}`;
+      generated.push({
+        name,
+        email: `contact@${domainSlug}.in`,
+        score: Math.floor(Math.random() * 3) + 8 // 8 to 10
+      });
+    }
+  }
+
+  const leads = getLeads();
+  generated.forEach((l) => {
+    leads.push({ name: l.name, phone: l.email, city, score: l.score, date: new Date().toISOString() });
+  });
+  localStorage.setItem("solar_leads", JSON.stringify(leads));
+  updateLeadCount();
+
+  btn.disabled = false;
+  btn.textContent = "🚀 Generate & Save Leads";
+  statusEl.textContent = `✅ Added ${generated.length} new leads for ${city} (${type}).`;
+});
 
 // Init
 updateLeadCount();

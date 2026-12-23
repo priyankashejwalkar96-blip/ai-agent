@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SuryaMitra AI — Solar Sales & Support Agent</title>
+  <title>SuryaMitra AI — Solar Sales & Leads Dashboard</title>
   <link rel="stylesheet" href="styles.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,9 +17,14 @@
         <div class="brand-icon">☀️</div>
         <div>
           <h1>SuryaMitra AI</h1>
-          <p class="brand-sub">Solar Sales & Support Agent</p>
+          <p class="brand-sub">Solar Sales & Leads Agent</p>
         </div>
       </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-view="chat">💬 AI Assistant</button>
+        <button class="nav-tab" data-view="dashboard">📊 Leads Dashboard</button>
+      </nav>
 
       <div class="lang-section">
         <label for="lang-select">Language / भाषा</label>
@@ -55,28 +60,124 @@
       </div>
     </aside>
 
-    <!-- Main Chat Area -->
+    <!-- Main Area -->
     <main class="chat-main">
       <header class="chat-header">
-        <div class="status-dot"></div>
-        <div>
-          <h2 id="header-title">SuryaMitra Solar Assistant</h2>
-          <p id="header-sub">Ask about solar panels, bills, subsidy, or book a free site visit</p>
+        <div class="header-left">
+          <div class="status-dot"></div>
+          <div>
+            <h2 id="header-title">SuryaMitra Solar Assistant</h2>
+            <p id="header-sub">Ask about solar panels, bills, subsidy, or book a free site visit</p>
+          </div>
+        </div>
+        <div class="header-tabs">
+          <button class="header-tab active" data-view="chat">💬 Chat</button>
+          <button class="header-tab" data-view="dashboard">📊 Dashboard</button>
         </div>
       </header>
 
-      <div id="chat-messages" class="chat-messages"></div>
+      <!-- View 1: AI Chat -->
+      <section id="view-chat" class="view-section active">
+        <div id="chat-messages" class="chat-messages"></div>
 
-      <form id="chat-form" class="chat-input-area">
-        <input
-          type="text"
-          id="user-input"
-          placeholder="Type your message in Marathi, Hindi, or English..."
-          autocomplete="off"
-          required
-        />
-        <button type="submit" id="send-btn">Send ➤</button>
-      </form>
+        <form id="chat-form" class="chat-input-area">
+          <input
+            type="text"
+            id="user-input"
+            placeholder="Type your message in Marathi, Hindi, or English..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" id="send-btn">Send ➤</button>
+        </form>
+      </section>
+
+      <!-- View 2: Leads Dashboard -->
+      <section id="view-dashboard" class="view-section">
+        <div class="dashboard-content">
+          <!-- Stats Cards -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Leads</div>
+              <div class="stat-value" id="stat-total">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Today's Leads</div>
+              <div class="stat-value" id="stat-today">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Avg. Lead Score</div>
+              <div class="stat-value" id="stat-avg-score">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Top City</div>
+              <div class="stat-value" id="stat-top-city">-</div>
+            </div>
+          </div>
+
+          <!-- Single Lead Generator Panel -->
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <div>
+                <h3>🔍 B2B Solar Lead Generator</h3>
+                <p>Generate and save targeted rooftop solar leads directly to your dashboard.</p>
+              </div>
+            </div>
+            <div class="lg-form-row">
+              <input type="text" id="lg-city" list="india-cities" placeholder="Enter any Indian city (e.g. Nashik, Pune, Surat)" />
+              <datalist id="india-cities">
+                <option value="Nashik"><option value="Pune"><option value="Mumbai"><option value="Nagpur">
+                <option value="Thane"><option value="Aurangabad"><option value="Kolhapur"><option value="Solapur">
+                <option value="Delhi"><option value="Noida"><option value="Gurugram"><option value="Faridabad">
+                <option value="Bengaluru"><option value="Mysuru"><option value="Hyderabad"><option value="Visakhapatnam">
+                <option value="Chennai"><option value="Coimbatore"><option value="Madurai"><option value="Kochi">
+                <option value="Kolkata"><option value="Ahmedabad"><option value="Surat"><option value="Vadodara">
+                <option value="Rajkot"><option value="Jaipur"><option value="Udaipur"><option value="Jodhpur">
+                <option value="Indore"><option value="Bhopal"><option value="Lucknow"><option value="Kanpur">
+                <option value="Chandigarh"><option value="Ludhiana"><option value="Patna"><option value="Ranchi">
+                <option value="Bhubaneswar"><option value="Guwahati"><option value="Raipur"><option value="Dehradun">
+              </datalist>
+              <input type="text" id="lg-type" placeholder="Business Type (e.g. Factory, Hospital, Hotel)" />
+              <button id="lg-run-btn" class="primary-btn">🚀 Generate & Save Leads</button>
+            </div>
+            <div id="lg-status" class="lg-status"></div>
+          </div>
+
+          <!-- Leads Table -->
+          <div class="dash-card">
+            <div class="dash-card-header table-header">
+              <div>
+                <h3>📋 Captured Leads</h3>
+                <p>Saved locally in your browser. Export to CSV anytime for Excel / Google Sheets.</p>
+              </div>
+              <div class="table-actions">
+                <input type="text" id="lead-search" placeholder="Search name, city, contact..." />
+                <button id="dash-export-btn" class="secondary-btn-dark">⬇️ Export CSV</button>
+                <button id="dash-clear-btn" class="danger-btn">🗑️ Clear All</button>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="leads-table">
+                <thead>
+                  <tr>
+                    <th>Company / Name</th>
+                    <th>Phone / Email</th>
+                    <th>City</th>
+                    <th>Score</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="leads-table-body">
+                  <tr>
+                    <td colspan="6" class="empty-state">No leads captured yet. Use the Lead Generator above or book a site visit in Chat.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
